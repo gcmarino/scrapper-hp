@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HipermaxiModule } from './hipermaxi/hipermaxi.module';
+import { AxiosModule } from './axios/axios.module';
 
 @Module({
-  imports: [],
+  imports: [HipermaxiModule, AxiosModule],
   controllers: [AppController],
   providers: [AppService],
 })
