@@ -3,9 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HipermaxiModule } from './hipermaxi/hipermaxi.module';
 import { AxiosModule } from './axios/axios.module';
+import { ServicesModule } from './services/services.module';
 
 @Module({
-  imports: [HipermaxiModule, AxiosModule],
+  imports: [HipermaxiModule, AxiosModule, ServicesModule],
   controllers: [AppController],
   providers: [AppService],
 })
