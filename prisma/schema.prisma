@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
@@ -17,21 +17,22 @@ model Logs {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
   message   String
+  emitter   String
 }
 
 model Business {
-  id         Int         @id @default(autoincrement())
+  id         Int               @id @default(autoincrement())
   name       String
   warehouses Warehouse[]
+  categories ProductCategory[]
 }
 
 model Warehouse {
-  id         Int               @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   name       String
   metadata   String
   businessId Int
-  categories ProductCategory[]
-  business   Business          @relation(fields: [businessId], references: [id])
+  business   Business @relation(fields: [businessId], references: [id])
 }
 
 model ProductSubCategory {
@@ -45,8 +46,8 @@ model ProductCategory {
   id            Int                  @id @default(autoincrement())
   name          String
   metadata      String
-  warehouseId   Int
-  warehouse     Warehouse            @relation(fields: [warehouseId], references: [id])
+  businessId    Int
+  business      Business             @relation(fields: [businessId], references: [id])
   subCategories ProductSubCategory[]
   products      Product[]
 }
@@ -54,6 +55,8 @@ model ProductCategory {
 model Product {
   id          String          @id
   description String
+  barcode     String?
+  imageUrl    String?
   price       Price[]
   stock       Stock[]
   categoryId  Int
@@ -61,7 +64,7 @@ model Product {
 }
 
 model Date {
-  id    Int      @id
+  id    Int      @id @default(autoincrement())
   date  DateTime
   price Price[]
   stock Stock[]

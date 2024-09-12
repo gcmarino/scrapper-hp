@@ -3,13 +3,13 @@ export interface HipermaxiCategoryResponseDTO {
     Errores:        any[];
     ConError:       boolean;
     Estado:         number;
-    Dato:           Dato[];
+    Dato:           HipermaxiProductData[];
     MensajeTecnico: null;
     VersionAndroid: string;
     VersionIOS:     string;
 }
 
-export interface Dato {
+export interface HipermaxiProductData {
     IdProducto:       string;
     Descripcion:      string;
     PrecioVenta:      number;

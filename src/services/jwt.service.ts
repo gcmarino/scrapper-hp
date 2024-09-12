@@ -1,8 +1,9 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable, OnModuleInit } from "@nestjs/common";
+import { Injectable, OnModuleInit, Scope } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client";
 import { lastValueFrom } from "rxjs";
 import * as moment from "moment";
+import { LoggerService } from "./logger.service";
 
 export interface CredentialsDTO {
     Mensaje: null;
@@ -27,7 +28,7 @@ export interface JWTHipermaxiDTO {
 }
 
 
-@Injectable()
+@Injectable({ scope: Scope.DEFAULT })
 export class JwtService extends PrismaClient implements OnModuleInit {
 
     private _token: string = "";
@@ -36,7 +37,7 @@ export class JwtService extends PrismaClient implements OnModuleInit {
         return "";
     }
 
-    constructor(private readonly httpService: HttpService) {
+    constructor(private readonly httpService: HttpService, private readonly loggerService: LoggerService) {
         super();
     }
 
@@ -60,11 +61,7 @@ export class JwtService extends PrismaClient implements OnModuleInit {
         }
         catch (error) {
             const currentDate = moment().format("YYYY-MM-DD HH:mm:ss");
-            await this.logs.create({
-                data: {
-                    message: `Error generating token: ${error.message} - ${currentDate}`,
-                }
-            });
+            await this.loggerService.saveLog(`Error generating token: ${error.message} - ${currentDate}`, this.constructor.name);
             return "";
         }
     }
