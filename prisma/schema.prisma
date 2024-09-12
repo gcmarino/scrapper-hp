@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,22 +11,21 @@ model Logs {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
   message   String
-  emitter   String
 }
 
 model Business {
-  id         Int               @id @default(autoincrement())
+  id         Int         @id @default(autoincrement())
   name       String
   warehouses Warehouse[]
-  categories ProductCategory[]
 }
 
 model Warehouse {
-  id         Int      @id @default(autoincrement())
-  name       String
-  metadata   String
-  businessId Int
-  business   Business @relation(fields: [businessId], references: [id])
+  id              Int               @id @default(autoincrement())
+  name            String
+  metadata        String
+  businessId      Int
+  ProductCategory ProductCategory[]
+  business        Business          @relation(fields: [businessId], references: [id])
 }
 
 model ProductSubCategory {
@@ -46,10 +39,10 @@ model ProductCategory {
   id            Int                  @id @default(autoincrement())
   name          String
   metadata      String
-  businessId    Int
-  business      Business             @relation(fields: [businessId], references: [id])
-  subCategories ProductSubCategory[]
+  warehouseId   Int
   products      Product[]
+  Warehouse     Warehouse            @relation(fields: [warehouseId], references: [id])
+  subCategories ProductSubCategory[]
 }
 
 model Product {
@@ -57,10 +50,10 @@ model Product {
   description String
   barcode     String?
   imageUrl    String?
-  price       Price[]
-  stock       Stock[]
   categoryId  Int
+  price       Price[]
   category    ProductCategory @relation(fields: [categoryId], references: [id])
+  stock       Stock[]
 }
 
 model Date {
@@ -75,8 +68,8 @@ model Price {
   price      Float
   offerPrice Float?
   dateId     Int
-  product    Product @relation(fields: [productId], references: [id])
   date       Date    @relation(fields: [dateId], references: [id])
+  product    Product @relation(fields: [productId], references: [id])
 
   @@id([productId, dateId])
 }
@@ -85,8 +78,20 @@ model Stock {
   productId String
   dateId    Int
   stock     Int
-  product   Product @relation(fields: [productId], references: [id])
   date      Date    @relation(fields: [dateId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
 
   @@id([productId, dateId])
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model Barcode {
+  ProductID    String    @db.VarChar(50)
+  Barcode      String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(Max)
+  RegisteredAt DateTime? @db.Date
+  CodeMK       Int?
+  CodeK1       Int?
+
+  @@ignore
 }
