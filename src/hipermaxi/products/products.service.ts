@@ -46,15 +46,17 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       //? ----
       const warehouse = warehouses[cont_warehouses];
       const [idMarket, idSucursal] = await this.extractMetadata(warehouse.metadata);
-      const categories: ProductCategory[] = await this.getCategories(warehouse.businessId);
+      //Todo: change for businessId
+      const categories: ProductCategory[] = await this.getCategories(warehouse.id);
       //? ----
       for (let cont_categories = 0; cont_categories < categories.length; cont_categories++) {
         const category = categories[cont_categories];
         let page = 1;
         while (true) {
-          this.logger.log(`Getting products from ${category.name} in ${warehouse.name}`);
-          const [products, breakCondition] = await this.getHTTPRequest(baseUrl, idMarket, idSucursal, category.metadata, page);
+          this.logger.log(`Getting products from ${category.name} in ${warehouse.name} page ${page}`);
+          const [products, breakCondition] = await this.getHTTPRequest(baseUrl, idMarket, idSucursal, category.metadata, page, token);
           if (breakCondition) break;
+          this.logger.log(`Total products: ${products.length}`);
           for (let cont_products = 0; cont_products < products.length; cont_products++) {
             await this.saveProductData(products[cont_products], category, dateId);
           }
@@ -84,7 +86,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   async getCategories(businessId: number): Promise<ProductCategory[]> {
     const categories = await this.productCategory.findMany({
       where: {
-        businessId: businessId
+        warehouseId: businessId
       }
     });
     if (categories.length === 0) {
@@ -95,13 +97,13 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   }
 
   //* Get HTTP Petitions
-  async getHTTPRequest(baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, page: number, itemsPerPage: number = 50): Promise<[HipermaxiCategoryResponseDTO['Dato'], boolean]> {
+  async getHTTPRequest(baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, page: number,token: string, itemsPerPage: number = 50): Promise<[HipermaxiCategoryResponseDTO['Dato'], boolean]> {
     const url = `${baseUrl}?idMarket=${idMarket}&idLocatario=${idSucursal}&idCategoria=${idCategory}&Pagina=${page}&Cantidad=${itemsPerPage}`;
     let httpResponse: AxiosResponse<HipermaxiCategoryResponseDTO> | null = null;
     try {
       httpResponse = await lastValueFrom(this.http.get<HipermaxiCategoryResponseDTO>(url, {
         headers: {
-          Authorization: `Bearer `
+          Authorization: `Bearer ${token}`
         }
       }));
     } catch (error) {

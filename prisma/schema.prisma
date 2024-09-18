@@ -7,83 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Logs {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  message   String
-}
-
-model Business {
-  id         Int         @id @default(autoincrement())
-  name       String
-  warehouses Warehouse[]
-}
-
-model Warehouse {
-  id              Int               @id @default(autoincrement())
-  name            String
-  metadata        String
-  businessId      Int
-  ProductCategory ProductCategory[]
-  business        Business          @relation(fields: [businessId], references: [id])
-}
-
-model ProductSubCategory {
-  id         Int             @id @default(autoincrement())
-  name       String
-  categoryId Int
-  category   ProductCategory @relation(fields: [categoryId], references: [id])
-}
-
-model ProductCategory {
-  id            Int                  @id @default(autoincrement())
-  name          String
-  metadata      String
-  warehouseId   Int
-  products      Product[]
-  Warehouse     Warehouse            @relation(fields: [warehouseId], references: [id])
-  subCategories ProductSubCategory[]
-}
-
-model Product {
-  id          String          @id
-  description String
-  barcode     String?
-  imageUrl    String?
-  categoryId  Int
-  price       Price[]
-  category    ProductCategory @relation(fields: [categoryId], references: [id])
-  stock       Stock[]
-}
-
-model Date {
-  id    Int      @id @default(autoincrement())
-  date  DateTime
-  price Price[]
-  stock Stock[]
-}
-
-model Price {
-  productId  String
-  price      Float
-  offerPrice Float?
-  dateId     Int
-  date       Date    @relation(fields: [dateId], references: [id])
-  product    Product @relation(fields: [productId], references: [id])
-
-  @@id([productId, dateId])
-}
-
-model Stock {
-  productId String
-  dateId    Int
-  stock     Int
-  date      Date    @relation(fields: [dateId], references: [id])
-  product   Product @relation(fields: [productId], references: [id])
-
-  @@id([productId, dateId])
-}
-
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model Barcode {
   ProductID    String    @db.VarChar(50)
@@ -94,4 +17,82 @@ model Barcode {
   CodeK1       Int?
 
   @@ignore
+}
+
+model Business {
+  id        Int         @id @default(autoincrement())
+  name      String
+  Warehouse Warehouse[]
+}
+
+model Date {
+  id    Int      @id @default(autoincrement())
+  date  DateTime
+  Price Price[]
+  Stock Stock[]
+}
+
+model Logs {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  message   String
+  emitter   String?
+}
+
+model Price {
+  productId  String
+  price      Float
+  offerPrice Float?
+  dateId     Int
+  Date       Date    @relation(fields: [dateId], references: [id])
+  Product    Product @relation(fields: [productId], references: [id])
+
+  @@id([productId, dateId])
+}
+
+model Product {
+  id              String          @id
+  description     String
+  barcode         String?
+  imageUrl        String?
+  categoryId      Int
+  Price           Price[]
+  ProductCategory ProductCategory @relation(fields: [categoryId], references: [id])
+  Stock           Stock[]
+}
+
+model ProductCategory {
+  id                 Int                  @id @default(autoincrement())
+  name               String
+  metadata           String
+  warehouseId        Int
+  Product            Product[]
+  Warehouse          Warehouse            @relation(fields: [warehouseId], references: [id])
+  ProductSubCategory ProductSubCategory[]
+}
+
+model ProductSubCategory {
+  id              Int             @id @default(autoincrement())
+  name            String
+  categoryId      Int
+  ProductCategory ProductCategory @relation(fields: [categoryId], references: [id])
+}
+
+model Stock {
+  productId String
+  dateId    Int
+  stock     Int
+  Date      Date    @relation(fields: [dateId], references: [id])
+  Product   Product @relation(fields: [productId], references: [id])
+
+  @@id([productId, dateId])
+}
+
+model Warehouse {
+  id              Int               @id @default(autoincrement())
+  name            String
+  metadata        String
+  businessId      Int
+  ProductCategory ProductCategory[]
+  Business        Business          @relation(fields: [businessId], references: [id])
 }
