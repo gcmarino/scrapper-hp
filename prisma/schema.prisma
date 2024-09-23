@@ -40,12 +40,13 @@ model Logs {
 }
 
 model Price {
-  productId  String
-  price      Float
-  offerPrice Float?
-  dateId     Int
-  Date       Date    @relation(fields: [dateId], references: [id])
-  Product    Product @relation(fields: [productId], references: [id])
+  productId   String
+  price       Float
+  offerPrice  Float?
+  dateId      Int
+  warehouseId Int?
+  Date        Date    @relation(fields: [dateId], references: [id])
+  Product     Product @relation(fields: [productId], references: [id])
 
   @@id([productId, dateId])
 }
@@ -79,11 +80,12 @@ model ProductSubCategory {
 }
 
 model Stock {
-  productId String
-  dateId    Int
-  stock     Int
-  Date      Date    @relation(fields: [dateId], references: [id])
-  Product   Product @relation(fields: [productId], references: [id])
+  productId   String
+  dateId      Int
+  stock       Int
+  warehouseId Int?
+  Date        Date    @relation(fields: [dateId], references: [id])
+  Product     Product @relation(fields: [productId], references: [id])
 
   @@id([productId, dateId])
 }

@@ -1,12 +1,13 @@
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { PrismaClient, ProductCategory } from '@prisma/client';
+import { PrismaClient, ProductCategory, Warehouse } from '@prisma/client';
 import { lastValueFrom } from 'rxjs';
 import { JwtService } from 'src/services/jwt.service';
 import { HipermaxiCategoryResponseDTO, HipermaxiProductData } from './dto/product.dto';
 import { DateService } from 'src/services/date.service';
 import { LoggerService } from 'src/services/logger.service';
 import { AxiosResponse } from 'axios';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class ProductsService extends PrismaClient implements OnModuleInit {
@@ -26,6 +27,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     await this.$connect();
   }
 
+  @Cron(CronExpression.EVERY_DAY_AT_2AM)
   async getAllProducts() {
     //? Get warehouses
     const warehouses = await this.warehouse.findMany({
@@ -41,8 +43,8 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
 
     //! Different token for each category
     //TODO: remove this, use the token from the jwt service instead
-    const token = await this.jwtService.generateToken();
     for (let cont_warehouses = 0; cont_warehouses < warehouses.length; cont_warehouses++) {
+      const token = await this.jwtService.generateToken();
       //? ----
       const warehouse = warehouses[cont_warehouses];
       const [idMarket, idSucursal] = await this.extractMetadata(warehouse.metadata);
@@ -58,7 +60,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
           if (breakCondition) break;
           this.logger.log(`Total products: ${products.length}`);
           for (let cont_products = 0; cont_products < products.length; cont_products++) {
-            await this.saveProductData(products[cont_products], category, dateId);
+            await this.saveProductData(products[cont_products], category, dateId, warehouse);
           }
           page++;
         }
@@ -118,7 +120,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   }
 
   //* Save product data
-  async saveProductData(product: HipermaxiProductData, category: ProductCategory, dateId: number) {
+  async saveProductData(product: HipermaxiProductData, category: ProductCategory, dateId: number, warehouse: Warehouse) {
     await this.product.upsert({
       where: {
         id: product.IdProducto
@@ -137,7 +139,8 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     const price = await this.price.findFirst({
       where: {
         productId: product.IdProducto,
-        dateId: dateId
+        dateId: dateId,
+        warehouseId: warehouse.id
       }
     });
     if (!price) {
@@ -147,13 +150,15 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
           dateId: dateId,
           price: product.PrecioVenta,
           offerPrice: product.PrecioOferta,
+          warehouseId: warehouse.id
         }
       });
     }
     const stock = await this.stock.findFirst({
       where: {
         productId: product.IdProducto,
-        dateId: dateId
+        dateId: dateId,
+        warehouseId: warehouse.id
       }
     });
     if (!stock) {
@@ -162,6 +167,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
           productId: product.IdProducto,
           dateId: dateId,
           stock: product.Stock,
+          warehouseId: warehouse.id
         }
       });
     }
