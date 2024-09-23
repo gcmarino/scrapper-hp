@@ -123,7 +123,10 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       where: {
         id: product.IdProducto
       },
-      update: {},
+      update: {
+        description: product.Descripcion,
+        categoryId: category.id,
+      },
       create: {
         id: product.IdProducto,
         description: product.Descripcion,
