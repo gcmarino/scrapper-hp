@@ -26,10 +26,8 @@ model Business {
 }
 
 model Date {
-  id    Int      @id @default(autoincrement())
-  date  DateTime
-  Price Price[]
-  Stock Stock[]
+  id   Int      @id @default(autoincrement())
+  date DateTime
 }
 
 model Logs {
@@ -40,15 +38,12 @@ model Logs {
 }
 
 model Price {
+  id          BigInt @id(map: "PK__Price__3213E83FF7327767") @default(autoincrement())
   productId   String
   price       Float
   offerPrice  Float?
   dateId      Int
   warehouseId Int?
-  Date        Date    @relation(fields: [dateId], references: [id])
-  Product     Product @relation(fields: [productId], references: [id])
-
-  @@id([productId, dateId])
 }
 
 model Product {
@@ -57,9 +52,7 @@ model Product {
   barcode         String?
   imageUrl        String?
   categoryId      Int
-  Price           Price[]
   ProductCategory ProductCategory @relation(fields: [categoryId], references: [id])
-  Stock           Stock[]
 }
 
 model ProductCategory {
@@ -80,14 +73,11 @@ model ProductSubCategory {
 }
 
 model Stock {
+  id          BigInt @id(map: "PK__Stock__3213E83FF80A967C") @default(autoincrement())
   productId   String
   dateId      Int
   stock       Int
   warehouseId Int?
-  Date        Date    @relation(fields: [dateId], references: [id])
-  Product     Product @relation(fields: [productId], references: [id])
-
-  @@id([productId, dateId])
 }
 
 model Warehouse {
@@ -97,4 +87,22 @@ model Warehouse {
   businessId      Int
   ProductCategory ProductCategory[]
   Business        Business          @relation(fields: [businessId], references: [id])
+}
+
+model sysdiagrams {
+  name         String @db.NVarChar(128)
+  principal_id Int
+  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B613C843ABD") @default(autoincrement())
+  version      Int?
+  definition   Bytes?
+
+  @@unique([principal_id, name], map: "UK_principal_name")
+}
+
+model Stock_COPIA {
+  id          BigInt @id(map: "PK__Stock_CO__3213E83F9AD88146") @default(autoincrement())
+  productId   String
+  dateId      Int
+  stock       Int
+  warehouseId Int?
 }
