@@ -88,7 +88,8 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   async getCategories(businessId: number): Promise<ProductCategory[]> {
     const categories = await this.productCategory.findMany({
       where: {
-        warehouseId: businessId
+        warehouseId: businessId,
+        state: true
       }
     });
     if (categories.length === 0) {

@@ -16,6 +16,9 @@ model Barcode {
   CodeMK       Int?
   CodeK1       Int?
 
+  @@index([Barcode], map: "IX_Barcode_Barcode")
+  @@index([CodeMK, CodeK1], map: "IX_Barcode_Codes")
+  @@index([RegisteredAt], map: "IX_Barcode_RegisteredAt")
   @@ignore
 }
 
@@ -60,7 +63,7 @@ model ProductCategory {
   name               String
   metadata           String
   warehouseId        Int
-  state              Boolean              @default(true)
+  state              Boolean?
   Product            Product[]
   Warehouse          Warehouse            @relation(fields: [warehouseId], references: [id])
   ProductSubCategory ProductSubCategory[]
@@ -100,10 +103,20 @@ model sysdiagrams {
   @@unique([principal_id, name], map: "UK_principal_name")
 }
 
-model Stock_COPIA {
-  id          BigInt @id(map: "PK__Stock_CO__3213E83F9AD88146") @default(autoincrement())
+model Price_Backup {
+  id          BigInt @id(map: "PK__Price_Ba__3213E83F838AB2C4") @default(autoincrement())
   productId   String
+  price       Float
+  offerPrice  Float?
   dateId      Int
-  stock       Int
   warehouseId Int?
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model productMKandK1 {
+  ProductID String? @db.NVarChar(100)
+  CodeMK    Int?
+  CodeK1    Int?
+
+  @@ignore
 }
