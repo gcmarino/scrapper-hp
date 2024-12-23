@@ -39,7 +39,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     const dateId = await this.dateService.getDateId();
 
     //TODO: Put this in a config file
-    const baseUrl = "https://tienda-api.hipermaxi.com/api/v1/productos";
+    const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/productos";
 
     //! Different token for each category
     //TODO: remove this, use the token from the jwt service instead

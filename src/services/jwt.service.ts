@@ -47,7 +47,7 @@ export class JwtService extends PrismaClient implements OnModuleInit {
 
     async generateToken(): Promise<string> {
         try {
-            const credentials = await lastValueFrom(this.httpService.put<CredentialsDTO>("https://tienda-api.hipermaxi.com/api/v1/CuentasMarket/Anonimo-Por-Token"));
+            const credentials = await lastValueFrom(this.httpService.put<CredentialsDTO>("https://hipermaxi.com/tienda-api/api/v1/CuentasMarket/Anonimo-Por-Token"));
             //? Generate JWT Here
             const formData = new FormData();
             formData.append("grant_type", "password");
@@ -56,7 +56,7 @@ export class JwtService extends PrismaClient implements OnModuleInit {
             formData.append("password", "hipermaxi");
             formData.append("CodigoAcceso", credentials.data.Dato.Codigo);
             formData.append("Token", credentials.data.Dato.Token);
-            const jwt = await lastValueFrom(this.httpService.post<JWTHipermaxiDTO>("https://tienda-api.hipermaxi.com/token", formData));
+            const jwt = await lastValueFrom(this.httpService.post<JWTHipermaxiDTO>("https://hipermaxi.com/tienda-api/api/v1/token", formData));
             return jwt.data.access_token;
         }
         catch (error) {

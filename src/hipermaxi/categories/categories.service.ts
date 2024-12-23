@@ -30,7 +30,7 @@ export class CategoriesService extends PrismaClient implements OnModuleInit {
         //TODO: remove this, use the token from the jwt service instead
         const token = await this.jwtService.generateToken();
         //TODO: Put this in a config file
-        const baseUrl = "https://tienda-api.hipermaxi.com/api/v1/markets/clasificaciones";
+        const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/markets/clasificaciones";
         for (let cont = 0; cont < warehouses.length; cont++) {
             const warehouse = warehouses[cont];
             const [idMarket, idSucursal] = warehouse.metadata.split("-");

@@ -60,6 +60,7 @@ model ProductCategory {
   name               String
   metadata           String
   warehouseId        Int
+  state              Boolean              @default(true)
   Product            Product[]
   Warehouse          Warehouse            @relation(fields: [warehouseId], references: [id])
   ProductSubCategory ProductSubCategory[]
