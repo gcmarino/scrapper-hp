@@ -25,7 +25,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     await this.$connect();
   }
 
-  async getAllProducts() {
+  async getAllProducts(abortSignal: AbortSignal) {
 
     //? Get warehouses
     const warehouses = await this.warehouse.findMany({
@@ -46,17 +46,21 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       const categories: ProductCategory[] = await this.getCategories(warehouse.id);
       //? ----
 
-      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, category.metadata)));
+      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal)));
 
     }
     return { ok: true };
   }
 
   //* HTTP Extraction loop
-  async productsCategoryLoop(category: ProductCategory, warehouse: Warehouse, dateId: number, baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, itemsPerPage: number = 50) {
-    
+  async productsCategoryLoop(category: ProductCategory, warehouse: Warehouse, dateId: number, baseUrl: string, idMarket: string, idSucursal: string, abortSignal: AbortSignal) {
+
     let page = 1;
     while (true) {
+      if (abortSignal.aborted) {
+        this.logger.warn(`Aborting extraction for category ${category.name} in warehouse ${warehouse.name}`);
+        break;
+      }
       this.logger.log(`Getting products from ${category.name} in ${warehouse.name} page ${page}`);
       const [products, breakCondition] = await this.getHTTPRequest(baseUrl, idMarket, idSucursal, category.metadata, page);
       if (breakCondition) break;
@@ -120,7 +124,6 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
 
   //* Save product data
   async saveProductData(product: HipermaxiProductData, category: ProductCategory, dateId: number, warehouse: Warehouse) {
-    this.logger.log(`Saving product ${product.IdProducto} in category ${category.name} and warehouse ${warehouse.name}`);
 
     await this.product.upsert({
       where: {
@@ -176,6 +179,5 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       }));
     }
     await Promise.all(pendingInsertions);
-    this.logger.log(`Product ${product.IdProducto} saved successfully in category ${category.name} and warehouse ${warehouse.name}`);
   }
 }
