@@ -1,12 +1,14 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { JwtService } from './jwt.service';
 import { AxiosModule } from 'src/axios/axios.module';
 import { DateService } from './date.service';
 import { LoggerService } from './logger.service';
+import { JobsService } from './jobs.service';
+import { ProductsModule } from 'src/hipermaxi/products/products.module';
 
 @Module({
-    providers: [JwtService, DateService, LoggerService],
+    providers: [JwtService, DateService, LoggerService, JobsService],
     exports: [JwtService, DateService, LoggerService],
-    imports: [AxiosModule]
+    imports: [AxiosModule, forwardRef( () => ProductsModule)]
 })
 export class ServicesModule {}

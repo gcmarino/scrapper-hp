@@ -9,5 +9,6 @@ import { ServicesModule } from 'src/services/services.module';
   imports: [AxiosModule, ServicesModule],
   controllers: [ProductsController],
   providers: [ProductsService],
+  exports: [ProductsService]
 })
 export class ProductsModule {}

@@ -6,7 +6,7 @@ import { HipermaxiCategoryResponseDTO, HipermaxiProductData } from './dto/produc
 import { DateService } from 'src/services/date.service';
 import { LoggerService } from 'src/services/logger.service';
 import { AxiosResponse } from 'axios';
-import { Cron, CronExpression } from '@nestjs/schedule';
+
 
 @Injectable()
 export class ProductsService extends PrismaClient implements OnModuleInit {
