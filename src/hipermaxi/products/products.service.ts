@@ -6,6 +6,7 @@ import { HipermaxiCategoryResponseDTO, HipermaxiProductData } from './dto/produc
 import { DateService } from 'src/services/date.service';
 import { LoggerService } from 'src/services/logger.service';
 import { AxiosResponse } from 'axios';
+import { chromium, Page } from 'playwright';
 
 
 @Injectable()
@@ -39,6 +40,9 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     //TODO: Put this in a config file
     const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/public/productos";
 
+    const cookies = await this.extractCookies("https://www.hipermaxi.com");
+    const cookieHeader = this.cookiesToHeader(cookies);
+
     for (let cont_warehouses = 0; cont_warehouses < warehouses.length; cont_warehouses++) {
       const warehouse = warehouses[cont_warehouses];
       const [idMarket, idSucursal] = await this.extractMetadata(warehouse.metadata);
@@ -46,14 +50,74 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       const categories: ProductCategory[] = await this.getCategories(warehouse.id);
       //? ----
 
-      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal)));
+      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader)));
 
     }
+    this.logger.log('Finished products extraction');
     return { ok: true };
   }
 
+
+  async extractCookies(targetUrl: string): Promise<Record<string, string>> {
+
+    let page: Page | null = null;
+    let browser;
+
+    try {
+      // Inicializar browser si no existe
+      browser = await chromium.launch({
+        headless: false,
+      });
+
+
+      const context = await browser.newContext({
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      });
+
+      page = await context.newPage();
+
+      await page.goto(targetUrl);
+
+      await page.waitForTimeout(5000);
+
+      const cookies = await context.cookies();
+
+      const cookieMap: Record<string, string> = {};
+      cookies.forEach(cookie => {
+        cookieMap[cookie.name] = cookie.value;
+      });
+
+
+      await browser.close();
+
+      await this.loggerService.saveLog(
+        `Cookies extraídas exitosamente de ${targetUrl}`,
+        this.constructor.name
+      );
+
+
+
+      return cookieMap;
+    } catch (error) {
+      if (browser) {
+        await browser.close();
+      }
+      await this.loggerService.saveLog(
+        `Error extrayendo cookies de ${targetUrl}: ${error.message}`,
+        this.constructor.name
+      );
+      throw error;
+    }
+  }
+
+  private cookiesToHeader(cookies: Record<string, string>): string {
+    return Object.entries(cookies)
+      .map(([name, value]) => `${name}=${value}`)
+      .join('; ');
+  }
+
   //* HTTP Extraction loop
-  async productsCategoryLoop(category: ProductCategory, warehouse: Warehouse, dateId: number, baseUrl: string, idMarket: string, idSucursal: string, abortSignal: AbortSignal) {
+  async productsCategoryLoop(category: ProductCategory, warehouse: Warehouse, dateId: number, baseUrl: string, idMarket: string, idSucursal: string, abortSignal: AbortSignal, cookies: string) {
 
     let page = 1;
     while (true) {
@@ -62,7 +126,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
         break;
       }
       this.logger.log(`Getting products from ${category.name} in ${warehouse.name} page ${page}`);
-      const [products, breakCondition] = await this.getHTTPRequest(baseUrl, idMarket, idSucursal, category.metadata, page);
+      const [products, breakCondition] = await this.getHTTPRequest(baseUrl, idMarket, idSucursal, category.metadata, cookies, page);
       if (breakCondition) break;
       this.logger.log(`Total products: ${products.length}`);
       await Promise.all(products.map(product => this.saveProductData(product, category, dateId, warehouse)));
@@ -102,12 +166,18 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   }
 
   //* Get HTTP Petitions
-  async getHTTPRequest(baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, page: number, itemsPerPage: number = 50): Promise<[HipermaxiCategoryResponseDTO['Dato'], boolean]> {
+  async getHTTPRequest(baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, cookies: string, page: number, itemsPerPage: number = 50): Promise<[HipermaxiCategoryResponseDTO['Dato'], boolean]> {
     const url = `${baseUrl}?idMarket=${idMarket}&idLocatario=${idSucursal}&idCategoria=${idCategory}&Pagina=${page}&Cantidad=${itemsPerPage}`;
     let httpResponse: AxiosResponse<HipermaxiCategoryResponseDTO> | null = null;
 
     try {
-      httpResponse = await lastValueFrom(this.http.get<HipermaxiCategoryResponseDTO>(url));
+      httpResponse = await lastValueFrom(this.http.get<HipermaxiCategoryResponseDTO>(url, {
+        headers: {
+          // 'Cookie': cookies,
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'application/json'
+        }
+      }));
     } catch (error) {
       await this.loggerService.saveLog(`Error getting data from ${url}`, this.constructor.name);
       return [[], false];
