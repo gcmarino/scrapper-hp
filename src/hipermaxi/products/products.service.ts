@@ -40,17 +40,17 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     //TODO: Put this in a config file
     const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/public/productos";
 
-    const cookies = await this.extractCookies("https://www.hipermaxi.com");
-    const cookieHeader = this.cookiesToHeader(cookies);
+    // const cookies = await this.extractCookies("https://www.hipermaxi.com");
+    // const cookieHeader = this.cookiesToHeader(cookies);
 
     for (let cont_warehouses = 0; cont_warehouses < warehouses.length; cont_warehouses++) {
       const warehouse = warehouses[cont_warehouses];
       const [idMarket, idSucursal] = await this.extractMetadata(warehouse.metadata);
       //Todo: change for businessId
       const categories: ProductCategory[] = await this.getCategories(warehouse.id);
-      //? ----
-
-      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader)));
+      
+      //? ---- cookies is setted to empty string for now, because the site is not requiring it
+      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, "")));
 
     }
     this.logger.log('Finished products extraction');
