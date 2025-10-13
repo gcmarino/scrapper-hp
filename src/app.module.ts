@@ -5,6 +5,7 @@ import { HipermaxiModule } from './hipermaxi/hipermaxi.module';
 import { AxiosModule } from './axios/axios.module';
 import { ServicesModule } from './services/services.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { FidalgaModule } from './fidalga/fidalga.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     AxiosModule,
     ServicesModule,
     ScheduleModule.forRoot(),
+    FidalgaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -40,8 +40,8 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     //TODO: Put this in a config file
     const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/public/productos";
 
-    // const cookies = await this.extractCookies("https://www.hipermaxi.com");
-    // const cookieHeader = this.cookiesToHeader(cookies);
+    const cookies = await this.extractCookies("https://www.hipermaxi.com");
+    const cookieHeader = this.cookiesToHeader(cookies);
 
     for (let cont_warehouses = 0; cont_warehouses < warehouses.length; cont_warehouses++) {
       const warehouse = warehouses[cont_warehouses];
@@ -49,8 +49,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       //Todo: change for businessId
       const categories: ProductCategory[] = await this.getCategories(warehouse.id);
       
-      //? ---- cookies is setted to empty string for now, because the site is not requiring it
-      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, "")));
+      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader)));
 
     }
     this.logger.log('Finished products extraction');
@@ -64,7 +63,6 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     let browser;
 
     try {
-      // Inicializar browser si no existe
       browser = await chromium.launch({
         headless: false,
       });
@@ -78,7 +76,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
 
       await page.goto(targetUrl);
 
-      await page.waitForTimeout(5000);
+      await page.waitForTimeout(8000);
 
       const cookies = await context.cookies();
 
@@ -87,7 +85,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
         cookieMap[cookie.name] = cookie.value;
       });
 
-
+      await page.close();
       await browser.close();
 
       await this.loggerService.saveLog(
@@ -173,7 +171,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     try {
       httpResponse = await lastValueFrom(this.http.get<HipermaxiCategoryResponseDTO>(url, {
         headers: {
-          // 'Cookie': cookies,
+          'Cookie': cookies,
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
           'Accept': 'application/json'
         }
