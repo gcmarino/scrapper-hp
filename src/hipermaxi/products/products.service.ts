@@ -8,6 +8,230 @@ import { LoggerService } from 'src/services/logger.service';
 import { AxiosResponse } from 'axios';
 import { chromium, Page } from 'playwright';
 
+interface Cookie {
+  name: string;
+  value: string;
+  domain: string;
+  path: string;
+  expirationDate: number;
+  sameSite: string;
+  storeId: string;
+  hostOnly: boolean;
+  httpOnly: boolean;
+  secure: boolean;
+  session: boolean;
+}
+
+const cookies = [
+  {
+    "name": "uzmx",
+    "value": "7f9000421bee28-81b5-4d04-835b-f1b3f681418d2-17598630986363528277833-59d6928e8418a80273",
+    "domain": ".hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943376.661162,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": false,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "uzmxj",
+    "value": "7f9000421bee28-81b5-4d04-835b-f1b3f681418d2-17598631001893528277571-99b19d93b278ed8337",
+    "domain": ".hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": false,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__ssds",
+    "value": "0",
+    "domain": ".www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": false,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__ssuzjsr0",
+    "value": "a9be0cd8e",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzma",
+    "value": "16b90baf-421b-4f78-bb49-a35e9796ad68",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1766264185.115188,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmaj0",
+    "value": "16b90baf-421b-4f78-bb49-a35e9796ad68",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmb",
+    "value": "1750712184",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1766264185.115406,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmbj0",
+    "value": "1759863100",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmc",
+    "value": "271455270047",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943376.660715,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmcj0",
+    "value": "236213731036",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmd",
+    "value": "1763391375",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943376.660984,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmdj0",
+    "value": "1763391377",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzme",
+    "value": "1023",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1766264185.115467,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmf",
+    "value": "7f900016b90baf-421b-4f78-bb49-a35e9796ad682-17598630986363528277833-0018ef8bd77de320fb852",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943376.661082,
+    "sameSite": "lax",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": true,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmfj0",
+    "value": "7f900016b90baf-421b-4f78-bb49-a35e9796ad682-17598631001893528277571-00163a82d2bdf94eaa737",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  },
+  {
+    "name": "__uzmlj0",
+    "value": "0zbrlZmWPzab+zPwR6ZvPdQ4tpdUm2ePzNno2btWlN0=",
+    "domain": "www.hipermaxi.com",
+    "path": "/",
+    "expirationDate": 1778943377,
+    "sameSite": "unspecified",
+    "storeId": "0",
+    "hostOnly": true,
+    "httpOnly": false,
+    "secure": false,
+    "session": false
+  }
+]
 
 @Injectable()
 export class ProductsService extends PrismaClient implements OnModuleInit {
@@ -40,7 +264,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     //TODO: Put this in a config file
     const baseUrl = "https://hipermaxi.com/tienda-api/api/v1/public/productos";
 
-    const cookies = await this.extractCookies("https://www.hipermaxi.com");
+    // const cookies = await this.extractCookies("https://www.hipermaxi.com");
     const cookieHeader = this.cookiesToHeader(cookies);
 
     for (let cont_warehouses = 0; cont_warehouses < warehouses.length; cont_warehouses++) {
@@ -48,8 +272,15 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
       const [idMarket, idSucursal] = await this.extractMetadata(warehouse.metadata);
       //Todo: change for businessId
       const categories: ProductCategory[] = await this.getCategories(warehouse.id);
-      
-      await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader)));
+
+      for (let i = 0; i < categories.length; i++) {
+        const category = categories[i];
+        this.logger.log(`Starting category ${category.name} in warehouse ${warehouse.name}`);
+        await this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader);
+        this.logger.log(`Finished category ${category.name} in warehouse ${warehouse.name}`);
+      }
+
+      // await Promise.all(categories.map(category => this.productsCategoryLoop(category, warehouse, dateId, baseUrl, idMarket, idSucursal, abortSignal, cookieHeader)));
 
     }
     this.logger.log('Finished products extraction');
@@ -108,9 +339,9 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     }
   }
 
-  private cookiesToHeader(cookies: Record<string, string>): string {
-    return Object.entries(cookies)
-      .map(([name, value]) => `${name}=${value}`)
+  private cookiesToHeader(cookieArray: Cookie[]): string {
+    return cookieArray
+      .map(c => `${c.name}=${c.value}`)
       .join('; ');
   }
 
@@ -171,9 +402,20 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
     try {
       httpResponse = await lastValueFrom(this.http.get<HipermaxiCategoryResponseDTO>(url, {
         headers: {
-          'Cookie': cookies,
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Accept': 'application/json'
+          // 'Cookie': cookies,
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'Accept': 'application/json, text/plain, */*',
+          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
+          'Accept-Encoding': 'gzip, deflate, br',
+          'Connection': 'keep-alive',
+          'Sec-Fetch-Dest': 'empty',
+          'Sec-Fetch-Mode': 'cors',
+          'Sec-Fetch-Site': 'same-origin',
+          'Sec-Ch-Ua': '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+          'Sec-Ch-Ua-Mobile': '?0',
+          'Sec-Ch-Ua-Platform': '"Windows"',
+          'Referer': 'https://hipermaxi.com/', // Ajusta según el sitio
+          'Origin': 'https://hipermaxi.com'    // Ajusta según el sitio
         }
       }));
     } catch (error) {
