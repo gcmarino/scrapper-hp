@@ -3,23 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlserver"
+  provider = "postgres"
   url      = env("DATABASE_URL")
-}
-
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
-model Barcode {
-  ProductID    String    @db.VarChar(50)
-  Barcode      String?   @db.VarChar(50)
-  Description  String?   @db.VarChar(Max)
-  RegisteredAt DateTime? @db.Date
-  CodeMK       Int?
-  CodeK1       Int?
-
-  @@index([Barcode], map: "IX_Barcode_Barcode")
-  @@index([CodeMK, CodeK1], map: "IX_Barcode_Codes")
-  @@index([RegisteredAt], map: "IX_Barcode_RegisteredAt")
-  @@ignore
 }
 
 model Business {
@@ -41,7 +26,7 @@ model Logs {
 }
 
 model Price {
-  id          BigInt @id(map: "PK__Price__3213E83FF7327767") @default(autoincrement())
+  id          BigInt @id() @default(autoincrement())
   productId   String
   price       Float
   offerPrice  Float?
@@ -77,7 +62,7 @@ model ProductSubCategory {
 }
 
 model Stock {
-  id          BigInt @id(map: "PK__Stock__3213E83FF80A967C") @default(autoincrement())
+  id          BigInt @id() @default(autoincrement())
   productId   String
   dateId      Int
   stock       Int
@@ -91,32 +76,4 @@ model Warehouse {
   businessId      Int
   ProductCategory ProductCategory[]
   Business        Business          @relation(fields: [businessId], references: [id])
-}
-
-model sysdiagrams {
-  name         String @db.NVarChar(128)
-  principal_id Int
-  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B613C843ABD") @default(autoincrement())
-  version      Int?
-  definition   Bytes?
-
-  @@unique([principal_id, name], map: "UK_principal_name")
-}
-
-model Price_Backup {
-  id          BigInt @id(map: "PK__Price_Ba__3213E83F838AB2C4") @default(autoincrement())
-  productId   String
-  price       Float
-  offerPrice  Float?
-  dateId      Int
-  warehouseId Int?
-}
-
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
-model productMKandK1 {
-  ProductID String? @db.NVarChar(100)
-  CodeMK    Int?
-  CodeK1    Int?
-
-  @@ignore
 }
