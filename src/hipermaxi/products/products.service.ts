@@ -397,6 +397,7 @@ export class ProductsService extends PrismaClient implements OnModuleInit {
   //* Get HTTP Petitions
   async getHTTPRequest(baseUrl: string, idMarket: string, idSucursal: string, idCategory: string, cookies: string, page: number, itemsPerPage: number = 50): Promise<[HipermaxiCategoryResponseDTO['Dato'], boolean]> {
     const url = `${baseUrl}?idMarket=${idMarket}&idLocatario=${idSucursal}&idCategoria=${idCategory}&Pagina=${page}&Cantidad=${itemsPerPage}`;
+    console.log(`Requesting URL: ${url}`);
     let httpResponse: AxiosResponse<HipermaxiCategoryResponseDTO> | null = null;
 
     try {
